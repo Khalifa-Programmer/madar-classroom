@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مَدار — منصة الفصول الدراسية العصرية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            latin: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#effaf8',
+              100: '#d7f2ec',
+              200: '#b0e4da',
+              500: '#10b981',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#0f4c5c',
+              900: '#0a333e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen overflow-x-hidden">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 lg:px-6 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="btnToggleSidebar" type="button" aria-label="فتح أو إغلاق القائمة" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <button id="btnBrandHome" type="button" class="flex items-center gap-2.5 text-start group">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-800 to-brand-500 text-white flex items-center justify-center shadow-sm shadow-brand-600/25 shrink-0">
+          <i data-lucide="orbit" class="w-5 h-5"></i>
+        </span>
+        <span class="hidden sm:block leading-tight">
+          <span id="brandTitle" class="block font-extrabold text-base tracking-tight text-slate-900 dark:text-white group-hover:text-brand-600 transition">مَدار</span>
+          <span id="brandSubtitle" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400">منصة الفصول الذكية</span>
+        </span>
+      </button>
+      <div id="headerBreadcrumb" class="hidden md:flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 ms-2 truncate"></div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      <!-- Data Source Status Pill -->
+      <span id="dbStatusBadge" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"></span>
+
+      <!-- Role Switcher -->
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700" role="group" aria-label="تبديل الدور">
+        <button id="btnRoleTeacher" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+          <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+          <span id="roleTeacherLabel">المعلم</span>
+        </button>
+        <button id="btnRoleStudent" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+          <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+          <span id="roleStudentLabel">الطالب</span>
+        </button>
+      </div>
+
+      <!-- Primary Action (+ Create or Join Class) -->
+      <button id="btnPrimaryAdd" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span id="btnPrimaryAddLabel" class="hidden sm:inline">فصل جديد</span>
+      </button>
+
+      <!-- Language & Direction Toggle (AR RTL / EN LTR) -->
+      <button id="btnToggleLang" type="button" aria-label="تغيير اللغة والاتجاه" title="Switch Language / RTL-LTR" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
+        <i data-lucide="languages" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
+        <span id="langToggleLabel">EN</span>
+      </button>
+
+      <!-- Dark Mode Toggle -->
+      <button id="btnToggleDark" type="button" aria-label="الوضع الليلي" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+        <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+      </button>
+
+      <!-- User Avatar -->
+      <div id="userAvatarBadge" class="w-9 h-9 rounded-full bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200 font-bold text-xs flex items-center justify-center border border-brand-200 dark:border-brand-700 select-none shrink-0" title="د. طارق المنصور">طم</div>
+
+      <!-- Sign Out / Switch Account -->
+      <button id="btnSignOut" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج / Sign Out" class="p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-500 hover:text-rose-600 transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- AUTHENTICATION / SIGN-IN OVERLAY -->
+  <div id="authOverlay" class="fixed inset-0 z-50 hidden bg-slate-50 dark:bg-slate-950 overflow-y-auto">
+    <div id="authContainer" class="min-h-screen flex items-center justify-center p-4 sm:p-6"></div>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div class="flex min-h-[calc(100vh-4rem)] relative">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 right-0 z-40 h-[calc(100vh-4rem)] w-72 bg-white dark:bg-slate-900 border-e border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 translate-x-full lg:translate-x-0 shrink-0">
+      <nav class="p-3 space-y-1 overflow-y-auto custom-scroll flex-1">
+        <button data-nav="home" type="button" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span id="navHomeLabel">لوحة الفصول</span>
+        </button>
+        <button data-nav="todo" type="button" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            <span id="navTodoLabel">للمراجعة</span>
+          </span>
+          <span id="navTodoCount" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 font-latin">0</span>
+        </button>
+        <button data-nav="calendar" type="button" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span id="navCalendarLabel">التقويم والمواعيد</span>
+        </button>
+
+        <div class="pt-4 pb-1.5 px-3 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center justify-between">
+          <span id="sidebarClassesHeading">الفصول التي أدرّسها</span>
+          <span id="sidebarClassesCount" class="font-latin">0</span>
+        </div>
+        <div id="sidebarClassList" class="space-y-1"></div>
+
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 mt-4 space-y-1">
+          <button data-nav="archived" type="button" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+            <span class="flex items-center gap-3">
+              <i data-lucide="archive" class="w-4 h-4"></i>
+              <span id="navArchivedLabel">الفصول المؤرشفة</span>
+            </span>
+            <span id="navArchivedCount" class="text-xs text-slate-400 font-latin">0</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-slate-100 dark:border-slate-800">
+        <button id="btnResetDemo" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span id="resetDemoLabel">إعادة ضبط البيانات التجريبية</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full"></main>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER (Assignment Detail / Submission / Grading) -->
+  <div id="drawerOverlay" class="fixed inset-0 z-50 hidden">
+    <div id="drawerBackdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
+    <aside id="drawerPanel" class="drawer-enter absolute top-0 left-0 h-full w-full max-w-2xl bg-white dark:bg-slate-900 shadow-2xl border-r border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span id="drawerSubtitle" class="text-xs font-bold text-brand-600 dark:text-brand-400"></span>
+          <h2 id="drawerTitle" class="text-lg font-extrabold text-slate-900 dark:text-white truncate"></h2>
+        </div>
+        <button id="btnCloseDrawer" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="drawerBody" class="flex-1 overflow-y-auto custom-scroll p-6"></div>
+    </aside>
+  </div>
+
+  <!-- GENERIC MODAL CONTAINER -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="modalBackdrop" class="absolute inset-0 bg-slate-900/55 backdrop-blur-[2px]"></div>
+    <div id="modalCard" class="fade-in relative z-10 w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base font-extrabold text-slate-900 dark:text-white"></h3>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-6 max-h-[75vh] overflow-y-auto custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
